@@ -11,7 +11,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/icons';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -26,10 +25,12 @@ import {
 } from '@/components/ui/form';
 import {
   signInWithEmail,
-  signInWithGoogle,
+  createSessionFromGoogle,
 } from '@/app/auth/actions';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { getAuth, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -39,6 +40,7 @@ const formSchema = z.object({
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -54,18 +56,35 @@ export default function LoginPage() {
     const result = await signInWithEmail(values);
     if (result?.error) {
       setError(result.error);
+      setIsLoading(false);
+    } else {
+        router.push('/dashboard');
     }
-    setIsLoading(false);
   }
 
   async function handleGoogleSignIn() {
     setIsLoading(true);
     setError(null);
-    const result = await signInWithGoogle();
-     if (result?.error) {
-      setError(result.error);
+    try {
+        const auth = getAuth();
+        const provider = new GoogleAuthProvider();
+        const userCredential = await signInWithPopup(auth, provider);
+        const idToken = await userCredential.user.getIdToken();
+        const sessionResult = await createSessionFromGoogle(idToken);
+        if (sessionResult.error) {
+            setError(sessionResult.error);
+            setIsLoading(false);
+        } else {
+             router.push('/dashboard');
+        }
+    } catch(err: any) {
+        if (err.code === 'auth/popup-closed-by-user') {
+          setError('Sign-in process was canceled.');
+        } else {
+          setError(err.message);
+        }
+        setIsLoading(false);
     }
-    setIsLoading(false);
   }
 
   return (

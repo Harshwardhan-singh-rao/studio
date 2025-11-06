@@ -6,13 +6,17 @@ import {
   createUserWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider,
+  getAuth,
 } from 'firebase/auth';
 import { cookies } from 'next/headers';
-import { getAuth } from '@/firebase';
+import { initializeFirebase } from '@/firebase';
 
 async function createSessionCookie(idToken: string) {
+  // We are using the absolute URL here to be able to call the API route from a server component.
+  const url = `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:9002'}/api/auth/session`;
+
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_URL}/api/auth/session`,
+    url,
     {
       method: 'POST',
       headers: {
@@ -33,7 +37,7 @@ async function createSessionCookie(idToken: string) {
 
 export async function signInWithEmail(data: any) {
   try {
-    const auth = getAuth();
+    const { auth } = initializeFirebase();
     const userCredential = await signInWithEmailAndPassword(
       auth,
       data.email,
@@ -49,15 +53,15 @@ export async function signInWithEmail(data: any) {
       path: '/',
     });
 
-    return { success: true };
+    return { success: true, uid: userCredential.user.uid };
   } catch (error: any) {
     return { error: error.message };
   }
 }
 
-export async function signUpWithEmailAndPassword(data: any) {
+export async function signUpWithEmail(data: any) {
   try {
-    const auth = getAuth();
+    const { auth } = initializeFirebase();
     const userCredential = await createUserWithEmailAndPassword(
       auth,
       data.email,
@@ -74,7 +78,7 @@ export async function signUpWithEmailAndPassword(data: any) {
       path: '/',
     });
 
-    return { success: true };
+    return { success: true, uid: userCredential.user.uid };
   } catch (error: any) {
     return { error: error.message };
   }
@@ -82,28 +86,36 @@ export async function signUpWithEmailAndPassword(data: any) {
 
 export async function signInWithGoogle() {
   try {
-    const auth = getAuth();
+    const { auth } = initializeFirebase();
     const provider = new GoogleAuthProvider();
-    const userCredential = await signInWithPopup(auth, provider);
+    // This will open a pop-up, so it must be called from the client.
+    // We will handle the pop-up logic on the client and just get the token here.
+    // This server action is a placeholder for the session cookie creation part.
+    // The actual Google Sign-In will be triggered from the client.
+    // For now, we'll return an instruction to the client.
+    return { error: 'Google Sign-In must be initiated from the client.' };
 
-    const idToken = await userCredential.user.getIdToken();
-    const { sessionCookie, expiresIn } = await createSessionCookie(idToken);
-
-    cookies().set('__session', sessionCookie, {
-      maxAge: expiresIn,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-    });
-
-    return { success: true };
   } catch (error: any) {
-    if (error.code === 'auth/popup-closed-by-user') {
-      return { error: 'Sign-in process was canceled.' };
-    }
     return { error: error.message };
   }
 }
+
+// This function will be called from the client after a successful Google Sign-In
+export async function createSessionFromGoogle(idToken: string) {
+    try {
+        const { sessionCookie, expiresIn } = await createSessionCookie(idToken);
+        cookies().set('__session', sessionCookie, {
+          maxAge: expiresIn,
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          path: '/',
+        });
+        return { success: true };
+    } catch (error: any) {
+        return { error: error.message };
+    }
+}
+
 
 export async function signOut() {
   cookies().delete('__session');

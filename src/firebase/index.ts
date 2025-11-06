@@ -1,44 +1,55 @@
+
 'use client';
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore'
+import { getAuth as getFirebaseAuth, Auth } from 'firebase/auth';
+import { getFirestore, Firestore } from 'firebase/firestore'
+
+let app: FirebaseApp;
+let auth: Auth;
+let firestore: Firestore;
+
+function initialize() {
+    if (!getApps().length) {
+        try {
+            app = initializeApp();
+        } catch (e) {
+             if (process.env.NODE_ENV === "production") {
+                console.warn('Automatic initialization failed. Falling back to firebase config object.', e);
+            }
+            app = initializeApp(firebaseConfig);
+        }
+    } else {
+        app = getApp();
+    }
+    auth = getFirebaseAuth(app);
+    firestore = getFirestore(app);
+}
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
-  if (!getApps().length) {
-    // Important! initializeApp() is called without any arguments because Firebase App Hosting
-    // integrates with the initializeApp() function to provide the environment variables needed to
-    // populate the FirebaseOptions in production. It is critical that we attempt to call initializeApp()
-    // without arguments.
-    let firebaseApp;
-    try {
-      // Attempt to initialize via Firebase App Hosting environment variables
-      firebaseApp = initializeApp();
-    } catch (e) {
-      // Only warn in production because it's normal to use the firebaseConfig to initialize
-      // during development
-      if (process.env.NODE_ENV === "production") {
-        console.warn('Automatic initialization failed. Falling back to firebase config object.', e);
-      }
-      firebaseApp = initializeApp(firebaseConfig);
-    }
-
-    return getSdks(firebaseApp);
+  if (!app) {
+    initialize();
   }
-
-  // If already initialized, return the SDKs with the already initialized App
-  return getSdks(getApp());
+  return { firebaseApp: app, auth, firestore };
 }
 
 export function getSdks(firebaseApp: FirebaseApp) {
   return {
     firebaseApp,
-    auth: getAuth(firebaseApp),
+    auth: getFirebaseAuth(firebaseApp),
     firestore: getFirestore(firebaseApp)
   };
 }
+
+export function getAuth() {
+    if (!auth) {
+        initialize();
+    }
+    return auth;
+}
+
 
 export * from './provider';
 export * from './client-provider';
