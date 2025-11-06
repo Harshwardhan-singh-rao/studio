@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "UserAccount": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAccount",
+      "type": "object",
+      "description": "Stores user account information, excluding authentication credentials.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user account.",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "Timestamp indicating the last time the user logged in.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName",
+        "createdAt"
+      ]
+    },
+    "GoogleOAuth": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GoogleOAuth",
+      "type": "object",
+      "description": "Stores information associated with Google OAuth.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Google OAuth entry.",
+          "format": "uuid"
+        },
+        "userAccountId": {
+          "type": "string",
+          "description": "Reference to UserAccount. (Relationship: UserAccount 1:1 GoogleOAuth)"
+        },
+        "googleId": {
+          "type": "string",
+          "description": "The user's Google ID."
+        },
+        "accessToken": {
+          "type": "string",
+          "description": "The access token from Google.",
+          "format": "string"
+        },
+        "refreshToken": {
+          "type": "string",
+          "description": "The refresh token from Google."
+        }
+      },
+      "required": [
+        "id",
+        "userAccountId",
+        "googleId",
+        "accessToken",
+        "refreshToken"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserAccount",
+          "schema": {
+            "$ref": "#/backend/entities/UserAccount"
+          },
+          "description": "Stores user account information.  Owned by the user (path-based ownership).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/googleOAuth/{googleOAuthId}",
+        "definition": {
+          "entityName": "GoogleOAuth",
+          "schema": {
+            "$ref": "#/backend/entities/GoogleOAuth"
+          },
+          "description": "Stores Google OAuth information associated with a user.  Owned by the user (path-based ownership).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Auth UID."
+            },
+            {
+              "name": "googleOAuthId",
+              "description": "The unique identifier for the Google OAuth record."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence and support secure list operations, crucial for a SaaS application like LexiCheck dealing with sensitive contract data. We leverage path-based ownership and explicit data denormalization.\n\n1.  **User Accounts:** User accounts are stored in `/users/{userId}`. This path-based ownership ensures that security rules can easily verify access based on `request.auth.uid` without needing complex `get()` calls. The `UserAccount` data includes essential user profile information.\n\n2.  **Google OAuth Data:** Google OAuth data is stored in a subcollection `/users/{userId}/googleOAuth/{googleOAuthId}`. Storing the googleOAuth details as a subcollection of the user document guarantees ownership and simplifies security rules.\n\nThis design prioritizes authorization independence by embedding authorization information directly within document paths, eliminating the need for hierarchical `get()` calls. By using path-based ownership, we provide a simple, robust, and easily debuggable security model that can scale effectively as the application grows."
+  }
+}
