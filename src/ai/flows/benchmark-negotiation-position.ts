@@ -46,7 +46,7 @@ const prompt = ai.definePrompt({
   name: 'suggestNegotiationPositionPrompt',
   input: {schema: SuggestNegotiationPositionInputSchema},
   output: {schema: SuggestNegotiationPositionOutputSchema},
-  prompt: `Based on the contract terms, industry precedent, and user prompt, suggest an optimal negotiation position. Consider user prompt to determine relevance.
+  prompt: `Based on the contract terms, industry precedent, and user prompt, suggest a one to two paragraph optimal negotiation position. Consider user prompt to determine relevance.
 
 Contract Terms: {{{contractTerms}}}
 Industry Precedent: {{{industryPrecedent}}}
