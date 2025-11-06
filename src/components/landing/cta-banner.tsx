@@ -13,7 +13,7 @@ export function CtaBanner() {
         </p>
         <div className="mt-8">
           <Button asChild size="lg" className="font-semibold">
-            <Link href="/dashboard">Book a Demo</Link>
+            <Link href="/dashboard">Get Started Free</Link>
           </Button>
         </div>
       </div>
