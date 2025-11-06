@@ -3,11 +3,11 @@ import { Logo } from '@/components/icons';
 import { Linkedin, Twitter, Youtube } from 'lucide-react';
 
 const footerLinks = [
-  { href: '#', label: 'About' },
-  { href: '#', label: 'Careers' },
-  { href: '#', label: 'Blog' },
-  { href: '#', label: 'Privacy Policy' },
-  { href: '#', label: 'Terms of Service' },
+  { href: '/about', label: 'About' },
+  { href: '/careers', label: 'Careers' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/privacy', label: 'Privacy Policy' },
+  { href: '/terms', label: 'Terms of Service' },
 ];
 
 const socialLinks = [
@@ -34,7 +34,7 @@ export function Footer() {
               <ul className="mt-4 space-y-2">
                 <li><Link href="#features" className="hover:text-white transition-colors">Features</Link></li>
                 <li><Link href="#pricing" className="hover:text-white transition-colors">Pricing</Link></li>
-                <li><Link href="#" className="hover:text-white transition-colors">Demo</Link></li>
+                <li><Link href="/signup" className="hover:text-white transition-colors">Demo</Link></li>
               </ul>
             </div>
              <div>

@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Check } from 'lucide-react';
+import Link from 'next/link';
 
 const tiers = [
   {
@@ -14,6 +15,7 @@ const tiers = [
       'Email Support',
     ],
     isPopular: false,
+    href: '/signup?plan=startup'
   },
   {
     name: 'Business',
@@ -27,6 +29,7 @@ const tiers = [
       'Priority Support',
     ],
     isPopular: true,
+    href: '/signup?plan=business'
   },
   {
     name: 'Enterprise',
@@ -40,6 +43,7 @@ const tiers = [
       'SOC 2 & GDPR Compliance',
     ],
     isPopular: false,
+    href: '/contact'
   },
 ];
 
@@ -81,8 +85,10 @@ export function Pricing() {
                 </ul>
               </CardContent>
               <CardFooter>
-                 <Button className="w-full" variant={tier.isPopular ? 'default' : 'outline'}>
-                  {tier.name === 'Enterprise' ? 'Contact Sales' : 'Get Started'}
+                 <Button className="w-full" asChild variant={tier.isPopular ? 'default' : 'outline'}>
+                  <Link href={tier.href}>
+                    {tier.name === 'Enterprise' ? 'Contact Sales' : 'Get Started'}
+                  </Link>
                 </Button>
               </CardFooter>
             </Card>
