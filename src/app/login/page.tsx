@@ -31,6 +31,7 @@ import { Loader2 } from 'lucide-react';
 import { getAuth, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { initializeFirebase } from '@/firebase';
+import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -78,11 +79,29 @@ export default function LoginPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const { auth } = initializeFirebase();
+      const { auth, firestore } = initializeFirebase();
       const provider = new GoogleAuthProvider();
       const userCredential = await signInWithPopup(auth, provider);
-      const idToken = await userCredential.user.getIdToken();
+      const user = userCredential.user;
+
+      // Check if user exists in Firestore, if not, create them
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (!userDoc.exists()) {
+        const [firstName, lastName] = user.displayName?.split(' ') || ['', ''];
+        await setDoc(userDocRef, {
+            id: user.uid,
+            firstName,
+            lastName,
+            email: user.email,
+            createdAt: serverTimestamp(),
+        }, { merge: true });
+      }
+
+      const idToken = await user.getIdToken();
       const sessionResult = await createSessionFromToken(idToken);
+
       if (sessionResult.error) {
         setError(sessionResult.error);
         setIsLoading(false);
