@@ -2,31 +2,34 @@
 'use server';
 
 import {
-  getAuth,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  GoogleAuthProvider,
   signInWithPopup,
+  GoogleAuthProvider,
 } from 'firebase/auth';
-import { initializeApp, getApps } from 'firebase/app';
-import { firebaseConfig } from '@/firebase/config';
 import { cookies } from 'next/headers';
-import { getAuth as getAdminAuth } from 'firebase-admin/auth';
-import { initializeApp as initializeAdminApp, getApps as getAdminApps } from 'firebase-admin/app';
+import { getAuth } from '@/firebase';
 
-// This is a server-side only file.
-if (getApps().length === 0) {
-  initializeApp(firebaseConfig);
+async function createSessionCookie(idToken: string) {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_URL}/api/auth/session`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ idToken }),
+    }
+  );
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error || 'Failed to create session cookie.');
+  }
+
+  const { sessionCookie, expiresIn } = await response.json();
+  return { sessionCookie, expiresIn };
 }
-
-// This is a server-side only file.
-// Initialize the admin app if it hasn't been already
-if (!getAdminApps().some(app => app.name === 'admin')) {
-  initializeAdminApp({
-    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  }, 'admin');
-}
-
 
 export async function signInWithEmail(data: any) {
   try {
@@ -37,13 +40,13 @@ export async function signInWithEmail(data: any) {
       data.password
     );
     const idToken = await userCredential.user.getIdToken();
-    const expiresIn = 60 * 60 * 24 * 5 * 1000; // 5 days
-    const sessionCookie = await getAdminAuth().createSessionCookie(idToken, { expiresIn });
-    
+    const { sessionCookie, expiresIn } = await createSessionCookie(idToken);
+
     cookies().set('__session', sessionCookie, {
       maxAge: expiresIn,
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
     });
 
     return { success: true };
@@ -62,13 +65,13 @@ export async function signUpWithEmailAndPassword(data: any) {
     );
 
     const idToken = await userCredential.user.getIdToken();
-    const expiresIn = 60 * 60 * 24 * 5 * 1000; // 5 days
-    const sessionCookie = await getAdminAuth().createSessionCookie(idToken, { expiresIn });
-    
+    const { sessionCookie, expiresIn } = await createSessionCookie(idToken);
+
     cookies().set('__session', sessionCookie, {
       maxAge: expiresIn,
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
     });
 
     return { success: true };
@@ -82,17 +85,17 @@ export async function signInWithGoogle() {
     const auth = getAuth();
     const provider = new GoogleAuthProvider();
     const userCredential = await signInWithPopup(auth, provider);
-    
+
     const idToken = await userCredential.user.getIdToken();
-    const expiresIn = 60 * 60 * 24 * 5 * 1000; // 5 days
-    const sessionCookie = await getAdminAuth().createSessionCookie(idToken, { expiresIn });
-    
+    const { sessionCookie, expiresIn } = await createSessionCookie(idToken);
+
     cookies().set('__session', sessionCookie, {
       maxAge: expiresIn,
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
     });
-    
+
     return { success: true };
   } catch (error: any) {
     if (error.code === 'auth/popup-closed-by-user') {
