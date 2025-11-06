@@ -24,13 +24,13 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import {
-  signUpWithEmail,
-  createSessionFromGoogle,
+  createSessionFromToken,
 } from '@/app/auth/actions';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { getAuth, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { getAuth, signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword } from 'firebase/auth';
+import { initializeFirebase } from '@/firebase';
 
 const formSchema = z
   .object({
@@ -66,12 +66,24 @@ export default function SignupPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setError(null);
-    const result = await signUpWithEmail(values);
-    if (result?.error) {
-      setError(result.error);
-      setIsLoading(false);
-    } else {
+    try {
+      const { auth } = initializeFirebase();
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        values.email,
+        values.password
+      );
+      const idToken = await userCredential.user.getIdToken();
+      const sessionResult = await createSessionFromToken(idToken);
+      if (sessionResult.error) {
+        setError(sessionResult.error);
+        setIsLoading(false);
+      } else {
         router.push('/dashboard');
+      }
+    } catch (err: any) {
+      setError(err.message);
+      setIsLoading(false);
     }
   }
 
@@ -79,11 +91,11 @@ export default function SignupPage() {
     setIsLoading(true);
     setError(null);
     try {
-        const auth = getAuth();
+        const { auth } = initializeFirebase();
         const provider = new GoogleAuthProvider();
         const userCredential = await signInWithPopup(auth, provider);
         const idToken = await userCredential.user.getIdToken();
-        const sessionResult = await createSessionFromGoogle(idToken);
+        const sessionResult = await createSessionFromToken(idToken);
         if (sessionResult.error) {
             setError(sessionResult.error);
             setIsLoading(false);
