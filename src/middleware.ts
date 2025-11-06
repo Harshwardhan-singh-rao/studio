@@ -6,12 +6,14 @@ import { initializeApp, getApps } from 'firebase-admin/app';
 const protectedRoutes = ['/dashboard'];
 const authRoutes = ['/login', '/signup'];
 
-// This is a server-side only file.
-if (getApps().length === 0) {
-  initializeApp({
-    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  });
+if (getApps().some(app => app.name === 'admin')) {
+  // Do nothing, app is already initialized
+} else {
+    initializeApp({
+        projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+    }, 'admin');
 }
+
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

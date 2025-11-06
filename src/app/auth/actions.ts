@@ -20,8 +20,11 @@ if (getApps().length === 0) {
 }
 
 // This is a server-side only file.
-if (getAdminApps().length === 0) {
-    initializeAdminApp();
+// Initialize the admin app if it hasn't been already
+if (!getAdminApps().some(app => app.name === 'admin')) {
+  initializeAdminApp({
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  }, 'admin');
 }
 
 
