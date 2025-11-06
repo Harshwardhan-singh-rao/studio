@@ -48,13 +48,7 @@ const prompt = ai.definePrompt({
 Contract Text: {{{contractText}}}
 
 Provide a risk score between 0 and 100, where 0 is low risk and 100 is high risk. List the specific clauses or terms that contribute to the risk score. Provide a detailed justification for the risk score, including references to the contract text and any relevant industry precedents.
-
-Your response should include the risk score, risk factors, and justification in the following JSON format:
-{
-  "riskScore": number,
-  "riskFactors": string[],
-  "justification": string
-}`,
+`,
 });
 
 const contractRiskScoringFlow = ai.defineFlow(
