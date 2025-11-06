@@ -34,7 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn("font-sans antialiased", inter.variable, poppins.variable, ibmPlexSans.variable)}>
+      <body className={cn("font-sans antialiased", inter.variable, poppins.variable, ibmPlexSans.variable)} suppressHydrationWarning>
         <FirebaseClientProvider>
           {children}
         </FirebaseClientProvider>
