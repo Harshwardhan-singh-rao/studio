@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Logo } from "@/components/icons";
 import { LayoutDashboard } from "lucide-react";
+import Link from 'next/link';
 
 export function AppSidebar() {
   return (
@@ -27,14 +28,15 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              href="/dashboard"
-              isActive={true}
-              tooltip="Dashboard"
-            >
-              <LayoutDashboard />
-              <span>Dashboard</span>
-            </SidebarMenuButton>
+            <Link href="/dashboard" legacyBehavior passHref>
+                <SidebarMenuButton
+                isActive={true}
+                tooltip="Dashboard"
+                >
+                <LayoutDashboard />
+                <span>Dashboard</span>
+                </SidebarMenuButton>
+            </Link>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarContent>
