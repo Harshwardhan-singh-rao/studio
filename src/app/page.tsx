@@ -1,18 +1,27 @@
-import { AppSidebar } from '@/components/layout/sidebar';
-import { Header } from '@/components/layout/header';
-import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
-import { ContractAnalysisDashboard } from '@/components/dashboard/contract-analysis-dashboard';
+import { Header } from '@/components/landing/header';
+import { Hero } from '@/components/landing/hero';
+import { HowItWorks } from '@/components/landing/how-it-works';
+import { Features } from '@/components/landing/features';
+import { ValueProposition } from '@/components/landing/value-prop';
+import { Pricing } from '@/components/landing/pricing';
+import { Security } from '@/components/landing/security';
+import { CtaBanner } from '@/components/landing/cta-banner';
+import { Footer } from '@/components/landing/footer';
 
-export default function Home() {
+export default function LandingPage() {
   return (
-    <SidebarProvider>
-      <AppSidebar />
-      <SidebarInset>
-        <Header />
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
-          <ContractAnalysisDashboard />
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <div className="flex min-h-screen flex-col bg-background">
+      <Header />
+      <main className="flex-1">
+        <Hero />
+        <HowItWorks />
+        <Features />
+        <ValueProposition />
+        <Pricing />
+        <Security />
+        <CtaBanner />
+      </main>
+      <Footer />
+    </div>
   );
 }
