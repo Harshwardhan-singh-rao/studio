@@ -15,7 +15,7 @@ const tiers = [
       'Email Support',
     ],
     isPopular: false,
-    href: '/signup?plan=startup'
+    href: '/dashboard?plan=startup'
   },
   {
     name: 'Business',
@@ -29,7 +29,7 @@ const tiers = [
       'Priority Support',
     ],
     isPopular: true,
-    href: '/signup?plan=business'
+    href: '/dashboard?plan=business'
   },
   {
     name: 'Enterprise',

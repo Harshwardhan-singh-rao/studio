@@ -23,9 +23,9 @@ export default function SignupPage() {
         </div>
         <Card className="w-full max-w-sm mx-auto">
         <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Get a Demo</CardTitle>
+            <CardTitle className="text-2xl">Create an Account</CardTitle>
             <CardDescription>
-            Enter your information to get a demo and start analyzing contracts.
+            Enter your information to get started with your free trial.
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -53,8 +53,8 @@ export default function SignupPage() {
                 <Label htmlFor="password">Password</Label>
                 <Input id="password" type="password" />
             </div>
-            <Button type="submit" className="w-full">
-                Create an account
+            <Button type="submit" className="w-full" asChild>
+              <Link href="/dashboard">Create an account</Link>
             </Button>
             <Button variant="outline" className="w-full">
                 Sign up with Google

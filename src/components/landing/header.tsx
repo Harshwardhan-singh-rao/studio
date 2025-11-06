@@ -65,7 +65,7 @@ export function Header() {
                 <Link href="/login">Log in</Link>
             </Button>
             <Button asChild>
-                <Link href="/signup">Get a Demo</Link>
+                <Link href="/dashboard">Get Started</Link>
             </Button>
           </nav>
         </div>

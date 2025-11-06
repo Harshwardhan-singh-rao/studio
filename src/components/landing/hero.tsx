@@ -17,7 +17,7 @@ export function Hero() {
                     </p>
                     <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                         <Button asChild size="lg" className="font-semibold">
-                            <Link href="/signup">Get a Demo</Link>
+                            <Link href="/dashboard">Get a Demo</Link>
                         </Button>
                         <Button asChild size="lg" variant="outline" className="font-semibold">
                             <Link href="#how-it-works">Watch in Action</Link>
