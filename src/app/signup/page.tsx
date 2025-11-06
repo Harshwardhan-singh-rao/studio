@@ -23,14 +23,14 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import {
-  createSessionFromToken,
-} from '@/app/auth/actions';
+import { createSessionFromToken } from '@/app/auth/actions';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getAuth, signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword } from 'firebase/auth';
 import { initializeFirebase } from '@/firebase';
+import { doc, setDoc, serverTimestamp, getFirestore } from 'firebase/firestore';
+
 
 const formSchema = z
   .object({
@@ -67,14 +67,28 @@ export default function SignupPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const { auth } = initializeFirebase();
+      const { auth, firestore } = initializeFirebase();
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         values.email,
         values.password
       );
-      const idToken = await userCredential.user.getIdToken();
+
+      const user = userCredential.user;
+      
+      // Create user document in Firestore
+      const userDocRef = doc(firestore, 'users', user.uid);
+      await setDoc(userDocRef, {
+        id: user.uid,
+        firstName: values.firstName,
+        lastName: values.lastName,
+        email: values.email,
+        createdAt: serverTimestamp(),
+      });
+
+      const idToken = await user.getIdToken();
       const sessionResult = await createSessionFromToken(idToken);
+      
       if (sessionResult.error) {
         setError(sessionResult.error);
         setIsLoading(false);
@@ -91,10 +105,23 @@ export default function SignupPage() {
     setIsLoading(true);
     setError(null);
     try {
-        const { auth } = initializeFirebase();
+        const { auth, firestore } = initializeFirebase();
         const provider = new GoogleAuthProvider();
         const userCredential = await signInWithPopup(auth, provider);
-        const idToken = await userCredential.user.getIdToken();
+        const user = userCredential.user;
+        const [firstName, lastName] = user.displayName?.split(' ') || ['', ''];
+
+        // Create user document in Firestore on Google sign-in
+        const userDocRef = doc(firestore, 'users', user.uid);
+        await setDoc(userDocRef, {
+            id: user.uid,
+            firstName,
+            lastName,
+            email: user.email,
+            createdAt: serverTimestamp(),
+        }, { merge: true }); // Merge to avoid overwriting if doc exists
+
+        const idToken = await user.getIdToken();
         const sessionResult = await createSessionFromToken(idToken);
         if (sessionResult.error) {
             setError(sessionResult.error);
