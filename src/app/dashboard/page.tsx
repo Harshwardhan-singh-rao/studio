@@ -30,6 +30,8 @@ import { Header } from '@/components/landing/header';
 import { Footer } from '@/components/landing/footer';
 import { Badge } from '@/components/ui/badge';
 import { ResponsiveContainer, BarChart, XAxis, YAxis, Bar, Tooltip } from 'recharts';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
 
 
 const formSchema = z.object({
@@ -208,6 +210,8 @@ export default function DashboardPage() {
   const [analysis, setAnalysis] = useState<ContractAnalysis | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -216,6 +220,18 @@ export default function DashboardPage() {
       negotiationPrompt: '',
     },
   });
+
+  if (isUserLoading) {
+    return <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin" />
+    </div>
+  }
+
+  if (!user) {
+    router.push('/login');
+    return null;
+  }
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
